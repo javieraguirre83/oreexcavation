@@ -44,6 +44,7 @@ public class GuiOEConfig extends OptionsSubScreen {
     private static boolean keepBase = true;
     private static boolean protectStems = true;
     private static boolean pickBerries = true;
+    private static boolean replantTrees = true;
 
     private static final Identifier ICO_PATREON = Identifier.fromNamespaceAndPath(OreExcavation.MODID, "textures/gui/ico_donate.png");
     private static final Component TXT_PATREON = Component.translatable("oreexcavation.config.gui.patreon");
@@ -83,6 +84,7 @@ public class GuiOEConfig extends OptionsSubScreen {
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.keep_base", keepBase, v -> keepBase = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.protect_stems", protectStems, v -> protectStems = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.pick_berries", pickBerries, v -> pickBerries = v));
+            options.add(OptionInstance.createBoolean("oreexcavation.config.gui.replant_trees", replantTrees, v -> replantTrees = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.undo_replace", undoReplace, v -> undoReplace = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.tps_guard", tpsGuard, v -> tpsGuard = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.invert_tbl", invertTBlacklist, v -> invertTBlacklist = v));
@@ -141,6 +143,7 @@ public class GuiOEConfig extends OptionsSubScreen {
         keepBase = ConfigHandler.COMMON.keepBase.get();
         protectStems = ConfigHandler.COMMON.protectStems.get();
         pickBerries = ConfigHandler.COMMON.pickBerries.get();
+        replantTrees = ConfigHandler.COMMON.replantTrees.get();
         invertTBlacklist = ConfigHandler.COMMON.invertTBlacklist.get();
         invertBBlacklist = ConfigHandler.COMMON.invertBBlacklist.get();
         tpsGuard = ConfigHandler.COMMON.tpsGuard.get();
@@ -168,6 +171,7 @@ public class GuiOEConfig extends OptionsSubScreen {
         ConfigHandler.COMMON.keepBase.set(keepBase);
         ConfigHandler.COMMON.protectStems.set(protectStems);
         ConfigHandler.COMMON.pickBerries.set(pickBerries);
+        ConfigHandler.COMMON.replantTrees.set(replantTrees);
         ConfigHandler.COMMON.invertTBlacklist.set(invertTBlacklist);
         ConfigHandler.COMMON.invertBBlacklist.set(invertBBlacklist);
         ConfigHandler.COMMON.tpsGuard.set(tpsGuard);

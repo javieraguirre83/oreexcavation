@@ -25,6 +25,7 @@ public class ExcavationSettings {
     public static boolean keepBase = true;
     public static boolean protectStems = true;
     public static boolean pickBerries = true;
+    public static boolean replantTrees = true;
     public static boolean gamestagesInstalled = false;
     public static String gamestage = "";
 }

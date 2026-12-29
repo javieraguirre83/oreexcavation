@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -70,29 +71,46 @@ public class EventHandler {
         if (state.isAir()) return false;
         if (!(event.getLevel() instanceof ServerLevel level)) return false;
         if (!ExcavationSettings.ignoreTools && !ToolEffectiveCheck.canHarvestBlock(level, state, pos, player)) return false;
-        if (MiningScheduler.INSTANCE.getActiveAgent(player.getUUID()) != null) return false;
+        boolean excavando = MiningScheduler.INSTANCE.getActiveAgent(player.getUUID()) != null;
 
-        boolean cancelar = false;
+        // Con la tecla presionada: cuidar las plantas. Forge solo respeta "negar" (DENY), no la cancelación.
+        boolean negar = false;
         if (captureAgent == null && activos.contains(player.getUUID())) {
             switch (Cosecha.modo(state)) {
                 case CULTIVO -> {
-                    if (!Cosecha.maduro(level, pos, state)) return false;
+                    if (!Cosecha.maduro(level, pos, state)) {
+                        event.setResult(Result.DENY); // los brotes y los no maduros no se rompen
+                        return true;
+                    }
                     Cosecha.cosecharCultivo(level, pos, state, player, d -> Block.popResource(level, pos, d));
-                    cancelar = true;
+                    negar = true;
                 }
                 case BAYA -> {
-                    if (!Cosecha.tieneBayas(state)) return false;
+                    if (!Cosecha.tieneBayas(state)) {
+                        event.setResult(Result.DENY);
+                        return true;
+                    }
                     Cosecha.recogerBayas(level, pos, state, d -> Block.popResource(level, pos, d));
-                    cancelar = true;
+                    negar = true;
                 }
-                case BASE -> cancelar = Cosecha.esBase(level, pos, state);
+                case BASE -> {
+                    if (Cosecha.esHojaGoteo(state)) {
+                        Cosecha.cosecharHojaGoteo(level, pos, player, d -> Block.popResource(level, pos, d));
+                        negar = true;
+                    } else {
+                        negar = Cosecha.esBase(level, pos, state);
+                    }
+                }
                 case TALLO -> {
+                    event.setResult(Result.DENY);
                     return true;
                 }
                 default -> {
                 }
             }
         }
+        if (negar) event.setResult(Result.DENY);
+        if (excavando) return negar;
 
         CompoundTag tag = new CompoundTag();
         tag.putLong("pos", pos.asLong());
@@ -105,7 +123,7 @@ public class EventHandler {
                 ? hit.getDirection().getOpposite().get3DDataValue()
                 : ExcavateShape.getFacing(player, state, pos).get3DDataValue());
         OreExcavation.instance.network.send(new PacketExcavation(tag), PacketDistributor.PLAYER.with(player));
-        return cancelar;
+        return negar;
     }
 
     public static void onTick(TickEvent.ServerTickEvent.Post event) {

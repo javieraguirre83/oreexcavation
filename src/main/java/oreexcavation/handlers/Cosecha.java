@@ -18,10 +18,16 @@ import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import oreexcavation.core.ExcavationSettings;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** Cosecha con la R: replantar cultivos, dejar la base de plantas altas, proteger tallos y recoger bayas. */
@@ -158,7 +164,45 @@ public final class Cosecha {
         if (b == Blocks.CACTUS) return Blocks.CACTUS;
         if (b == Blocks.BAMBOO || b == Blocks.BAMBOO_SAPLING) return Blocks.BAMBOO;
         if (b == Blocks.KELP || b == Blocks.KELP_PLANT) return Blocks.KELP;
+        if (b == Blocks.TWISTING_VINES || b == Blocks.TWISTING_VINES_PLANT) return Blocks.TWISTING_VINES;
+        if (b == Blocks.WEEPING_VINES || b == Blocks.WEEPING_VINES_PLANT) return Blocks.WEEPING_VINES;
+        if (b == Blocks.BIG_DRIPLEAF || b == Blocks.BIG_DRIPLEAF_STEM) return Blocks.BIG_DRIPLEAF;
         return null;
+    }
+
+    public static boolean esHojaGoteo(BlockState s) {
+        return familiaBase(s.getBlock()) == Blocks.BIG_DRIPLEAF;
+    }
+
+    /**
+     * Hoja goteo grande: quita todo lo de arriba sin que se caiga la base, y la base queda como hoja.
+     * @return las posiciones que se revisaron (toda la columna)
+     */
+    public static List<BlockPos> cosecharHojaGoteo(ServerLevel level, BlockPos pos, ServerPlayer player, Consumer<ItemStack> salida) {
+        BlockPos base = pos;
+        while (esHojaGoteo(level.getBlockState(base.below()))) base = base.below();
+        List<BlockPos> columna = new ArrayList<>();
+        columna.add(base);
+        List<BlockPos> arriba = new ArrayList<>();
+        for (BlockPos p = base.above(); esHojaGoteo(level.getBlockState(p)); p = p.above()) arriba.add(p);
+        for (int i = arriba.size() - 1; i >= 0; i--) {
+            BlockPos p = arriba.get(i);
+            BlockState st = level.getBlockState(p);
+            Block.getDrops(st, level, p, null, player, player.getMainHandItem()).forEach(d -> {
+                if (!d.isEmpty()) salida.accept(d);
+            });
+            level.levelEvent(2001, p, Block.getId(st));
+            boolean agua = st.hasProperty(BlockStateProperties.WATERLOGGED) && st.getValue(BlockStateProperties.WATERLOGGED);
+            level.setBlock(p, agua ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            columna.add(p);
+        }
+        BlockState b = level.getBlockState(base);
+        if (!arriba.isEmpty() && b.is(Blocks.BIG_DRIPLEAF_STEM)) {
+            level.setBlock(base, Blocks.BIG_DRIPLEAF.defaultBlockState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, b.getValue(BlockStateProperties.HORIZONTAL_FACING))
+                    .setValue(BlockStateProperties.WATERLOGGED, b.getValue(BlockStateProperties.WATERLOGGED)), Block.UPDATE_ALL);
+        }
+        return columna;
     }
 
     public static boolean mismaBase(BlockState origen, BlockState s) {
@@ -169,7 +213,10 @@ public final class Cosecha {
     /** ¿Es el bloque de hasta abajo? (el de abajo ya no es de la misma planta) */
     public static boolean esBase(ServerLevel level, BlockPos pos, BlockState s) {
         Block f = familiaBase(s.getBlock());
-        return f != null && familiaBase(level.getBlockState(pos.below()).getBlock()) != f;
+        if (f == null) return false;
+        // Las enredaderas lloronas cuelgan del techo: su base es la de arriba
+        BlockPos junto = f == Blocks.WEEPING_VINES ? pos.above() : pos.below();
+        return familiaBase(level.getBlockState(junto).getBlock()) != f;
     }
 
     // ---------- Bayas ----------
@@ -201,5 +248,90 @@ public final class Cosecha {
             level.playSound(null, pos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.getRandom().nextFloat() * 0.4F);
             level.setBlock(pos, s.setValue(CaveVines.BERRIES, false), Block.UPDATE_CLIENTS);
         }
+    }
+
+    // ---------- Árboles, hongos gigantes y coro ----------
+
+    /** El brote que se planta al cortar este tronco (null si no es un tronco natural). */
+    public static Block broteDe(Block b) {
+        if (b == Blocks.OAK_LOG) return Blocks.OAK_SAPLING;
+        if (b == Blocks.SPRUCE_LOG) return Blocks.SPRUCE_SAPLING;
+        if (b == Blocks.BIRCH_LOG) return Blocks.BIRCH_SAPLING;
+        if (b == Blocks.JUNGLE_LOG) return Blocks.JUNGLE_SAPLING;
+        if (b == Blocks.ACACIA_LOG) return Blocks.ACACIA_SAPLING;
+        if (b == Blocks.DARK_OAK_LOG) return Blocks.DARK_OAK_SAPLING;
+        if (b == Blocks.MANGROVE_LOG) return Blocks.MANGROVE_PROPAGULE;
+        if (b == Blocks.CHERRY_LOG) return Blocks.CHERRY_SAPLING;
+        if (b == Blocks.PALE_OAK_LOG) return Blocks.PALE_OAK_SAPLING;
+        if (b == Blocks.CRIMSON_STEM) return Blocks.CRIMSON_FUNGUS;
+        if (b == Blocks.WARPED_STEM) return Blocks.WARPED_FUNGUS;
+        if (b == Blocks.CHORUS_PLANT) return Blocks.CHORUS_FLOWER;
+        return null;
+    }
+
+    /** Tallo de hongo gigante: el color sale del sombrero que tenga pegado. */
+    public static Block hongoJunto(ServerLevel level, BlockPos pos) {
+        for (BlockPos p : new BlockPos[]{pos.above(), pos.north(), pos.south(), pos.east(), pos.west()}) {
+            BlockState st = level.getBlockState(p);
+            if (st.is(Blocks.RED_MUSHROOM_BLOCK)) return Blocks.RED_MUSHROOM;
+            if (st.is(Blocks.BROWN_MUSHROOM_BLOCK)) return Blocks.BROWN_MUSHROOM;
+        }
+        return null;
+    }
+
+    private static boolean sePuedePlantar(ServerLevel level, BlockPos pos, Block brote) {
+        return level.getBlockState(pos).canBeReplaced() && brote.defaultBlockState().canSurvive(level, pos);
+    }
+
+    private static int contar(ServerPlayer player, Item item) {
+        if (player.isCreative()) return Integer.MAX_VALUE;
+        Inventory inv = player.getInventory();
+        int n = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack st = inv.getItem(i);
+            if (!st.isEmpty() && st.is(item)) n += st.getCount();
+        }
+        return n;
+    }
+
+    private static boolean plantar(ServerLevel level, BlockPos pos, Block brote, ServerPlayer player) {
+        if (!sePuedePlantar(level, pos, brote) || !quitarDelInventario(player, brote.asItem())) return false;
+        level.setBlock(pos, brote.defaultBlockState(), Block.UPDATE_ALL);
+        return true;
+    }
+
+    /**
+     * Replanta con brotes del inventario donde estaban los troncos de abajo.
+     * Roble oscuro y pálido: solo con 4 (en cuadro). Abeto y jungla en cuadro: 4 si hay 4, si no 1.
+     */
+    public static void replantarArboles(ServerLevel level, ServerPlayer player, Map<BlockPos, Block> candidatos) {
+        Map<Block, Set<BlockPos>> porTipo = new HashMap<>();
+        candidatos.forEach((pos, brote) -> {
+            if (sePuedePlantar(level, pos, brote)) porTipo.computeIfAbsent(brote, k -> new HashSet<>()).add(pos);
+        });
+        porTipo.forEach((brote, lugares) -> {
+            boolean soloCuatro = brote == Blocks.DARK_OAK_SAPLING || brote == Blocks.PALE_OAK_SAPLING;
+            boolean puedeCuatro = soloCuatro || brote == Blocks.SPRUCE_SAPLING || brote == Blocks.JUNGLE_SAPLING;
+            Set<BlockPos> usados = new HashSet<>();
+            if (puedeCuatro) {
+                for (BlockPos p : new ArrayList<>(lugares)) {
+                    if (usados.contains(p)) continue;
+                    BlockPos[] cuadro = {p, p.east(), p.south(), p.east().south()};
+                    boolean completo = true;
+                    for (BlockPos q : cuadro) completo &= lugares.contains(q) && !usados.contains(q);
+                    if (!completo) continue;
+                    for (BlockPos q : cuadro) usados.add(q);
+                    if (contar(player, brote.asItem()) >= 4) {
+                        for (BlockPos q : cuadro) plantar(level, q, brote, player);
+                    } else if (!soloCuatro) {
+                        plantar(level, p, brote, player);
+                    }
+                }
+            }
+            if (soloCuatro) return;
+            for (BlockPos p : lugares) {
+                if (!usados.contains(p)) plantar(level, p, brote, player);
+            }
+        });
     }
 }

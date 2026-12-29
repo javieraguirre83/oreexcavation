@@ -157,6 +157,7 @@ public class ConfigHandler {
         public final ForgeConfigSpec.BooleanValue keepBase;
         public final ForgeConfigSpec.BooleanValue protectStems;
         public final ForgeConfigSpec.BooleanValue pickBerries;
+        public final ForgeConfigSpec.BooleanValue replantTrees;
         public final ForgeConfigSpec.ConfigValue<String> gamestage;
 
         private ConfigCommon(ForgeConfigSpec.Builder b) {
@@ -176,9 +177,10 @@ public class ConfigHandler {
             autoPickup = lazyBool(b, "Auto Pickup", false, "Skips spawning drops in world adding them directly to your inventory");
             allowShapes = lazyBool(b, "Allow Shapes", true, "Allow players to use shape mining");
             replantCrops = lazyBool(b, "Replant Crops", true, "Replantar cultivos maduros al cosecharlos con la tecla");
-            keepBase = lazyBool(b, "Keep Plant Base", true, "Dejar la base de caña, cactus, bambú y algas para que vuelvan a crecer");
+            keepBase = lazyBool(b, "Keep Plant Base", true, "Dejar la base de caña, cactus, bambú, algas, enredaderas del Nether y hoja goteo grande");
             protectStems = lazyBool(b, "Protect Stems", true, "No romper los tallos de melón y calabaza");
             pickBerries = lazyBool(b, "Pick Berries", true, "Recoger bayas sin romper la planta");
+            replantTrees = lazyBool(b, "Replant Trees", true, "Replantar árboles, hongos gigantes y coro con brotes del inventario");
             maxUndos = lazyInt(b, "Max Undos", 3, 0, Integer.MAX_VALUE, "How many excavations should be kept in undo history (may lead to exploits or instability)");
             undoReplace = lazyBool(b, "Undo Replaceables ", true, "Allows excavation undo function to work through liquids and other replaceable blocks");
             gamestage = lazyString(b, "Game Stage", "", "The default game stage required to unlock excavations (requires gamestages to be installed)");
@@ -206,6 +208,7 @@ public class ConfigHandler {
             ExcavationSettings.keepBase = keepBase.get();
             ExcavationSettings.protectStems = protectStems.get();
             ExcavationSettings.pickBerries = pickBerries.get();
+            ExcavationSettings.replantTrees = replantTrees.get();
             ExcavationSettings.maxUndos = maxUndos.get();
             ExcavationSettings.undoReplace = undoReplace.get();
             ExcavationSettings.gamestage = gamestage.get();

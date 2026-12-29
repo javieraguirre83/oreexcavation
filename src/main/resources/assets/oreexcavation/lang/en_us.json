@@ -36,6 +36,7 @@
   "oreexcavation.config.gui.patreon": "Patreon Donation",
   "oreexcavation.config.gui.replant_crops": "Replant Crops",
   "oreexcavation.config.gui.keep_base": "Keep Plant Base",
+  "oreexcavation.config.gui.replant_trees": "Replant Trees",
   "oreexcavation.config.gui.protect_stems": "Protect Stems",
   "oreexcavation.config.gui.pick_berries": "Pick Berries",
   "key.category.oreexcavation.keys": "OreExcavation"

@@ -6,7 +6,7 @@ Mina vetas completas de mineral y tala árboles enteros de un golpe. También pu
 
 ## ⬇️ Descargar
 
-**[Descargar el mod (.jar)](https://github.com/javieraguirre83/oreexcavation/releases/download/ultima/OreExcavation-1.14.0-forge-26.2.jar)**
+**[Descargar el mod (.jar)](https://github.com/javieraguirre83/oreexcavation/releases/download/ultima/OreExcavation-1.14.1-forge-26.2.jar)**
 
 1. Descarga el archivo `.jar`.
 2. Presiona **Windows + R**, escribe `%appdata%\.minecraft\mods` y dale Enter.
@@ -58,15 +58,24 @@ Al usar la **R** con plantas, OreExcavation las cuida para que sigan dando:
 
 | Planta | Qué hace con la R |
 |---|---|
-| **Trigo, zanahoria, papa, betabel, verruga del Nether, cacao** | Cosecha todos los **maduros** conectados y los **vuelve a plantar** con la semilla que soltaron (no gasta de tu inventario). Los que no están maduros no se tocan. |
+| **Trigo, zanahoria, papa, betabel, verruga del Nether, cacao** | Cosecha todos los **maduros** conectados y los **vuelve a plantar** con la semilla que soltaron (no gasta de tu inventario). |
 | **Planta de antorcha y planta de jarra** | Igual, pero como no sueltan su semilla, se replantan con semillas de **tu inventario**. Si no traes, el espacio queda vacío. |
-| **Caña de azúcar, cactus, bambú, algas** | Se lleva la planta pero **siempre deja el bloque de la base** para que vuelva a crecer. |
+| **Caña de azúcar, cactus, bambú, algas, enredaderas lloronas y retorcidas, hoja goteo grande** | Se lleva la planta pero **siempre deja la base** para que vuelva a crecer. |
 | **Melón y calabaza** | Solo excava los **frutos**; los **tallos nunca se rompen**. |
 | **Bayas dulces y bayas luminosas** | **Recoge las bayas maduras** y deja la planta. |
+| **Árboles** | Donde estaba el tronco de abajo planta un **brote del mismo tipo de tu inventario**. Si no traes, no planta nada. |
+| **Hongos gigantes, hongos del Nether y planta de coro** | Igual que los árboles: champiñón, hongo o flor de coro de tu inventario. |
 
-Sin la R, todo se rompe como en el Minecraft normal. La tierra de cultivo no se toca.
+Con la **R presionada nunca se rompen** los cultivos que no están maduros (ni los brotes), los arbustos o lianas sin bayas, ni los tallos de melón y calabaza, aunque dejes el clic presionado.
 
-Cada cosa tiene su botón **Sí/No** en la configuración (vienen prendidos): **Replantar cultivos**, **Dejar base de caña, cactus, bambú y algas**, **Proteger tallos de melón y calabaza** y **Recoger bayas sin romper la planta**.
+**Árboles grandes (2x2):**
+- **Roble oscuro y roble pálido**: solo se replantan si traes **4 brotes**.
+- **Abeto y jungla gigantes**: 4 brotes si traes 4; si no, 1.
+- El **árbol de azalea** se replanta con **brote de roble** (sus troncos son de roble). El **mangle** con **propágulo**.
+
+Sin la R, todo se rompe como en el Minecraft normal (y los árboles los corta Falling Tree). La tierra de cultivo no se toca.
+
+Cada cosa tiene su botón **Sí/No** en la configuración (vienen prendidos): **Replantar cultivos**, **Dejar base de plantas altas**, **Proteger tallos de melón y calabaza**, **Recoger bayas sin romper la planta** y **Replantar árboles, hongos y coro**.
 
 ---
 

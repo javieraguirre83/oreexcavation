@@ -60,6 +60,10 @@ public class MiningAgent {
     public int experience = 0;
     public final CompoundTag auxNBT = new CompoundTag();
     private final Cosecha.Modo modo;
+    /** Dónde estaban los troncos (para replantar al terminar) y qué brote va ahí. */
+    private final java.util.Map<BlockPos, Block> troncos = new java.util.HashMap<>();
+    private Block hongo = null;
+    private boolean replantado = false;
 
     public MiningAgent(ServerPlayer player, BlockPos origin, BlockState state) {
         this.player = player;
@@ -88,7 +92,31 @@ public class MiningAgent {
     }
 
     public void init() {
+        anotarTronco(origin, state);
         appendSurrounding(origin);
+    }
+
+    private void anotarTronco(BlockPos pos, BlockState s) {
+        if (!ExcavationSettings.replantTrees) return;
+        if (s.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM)) {
+            troncos.put(pos, null); // el color se sabe al ver el sombrero
+            if (hongo == null) hongo = Cosecha.hongoJunto(player.level(), pos);
+            return;
+        }
+        Block brote = Cosecha.broteDe(s.getBlock());
+        if (brote != null) troncos.put(pos, brote);
+    }
+
+    /** Al terminar: brotes del inventario donde estaban los troncos de abajo. */
+    private void replantar() {
+        if (replantado || troncos.isEmpty()) return;
+        replantado = true;
+        java.util.Map<BlockPos, Block> lugares = new java.util.HashMap<>();
+        troncos.forEach((pos, brote) -> {
+            Block b = brote != null ? brote : hongo;
+            if (b != null) lugares.put(pos, b);
+        });
+        Cosecha.replantarArboles(player.level(), player, lugares);
     }
 
     public MiningAgent setShape(ExcavateShape shape, Direction side, Direction facing) {
@@ -154,6 +182,18 @@ public class MiningAgent {
                     checkedBlocks.add(pos);
                     continue;
                 }
+                if (Cosecha.esHojaGoteo(current)) {
+                    // Toda la columna de una vez, para que la base no se caiga
+                    java.util.List<BlockPos> columna = Cosecha.cosecharHojaGoteo(level, pos, player, this::addItemDrop);
+                    for (int i = 0; i < columna.size(); i++) {
+                        BlockPos q = columna.get(i);
+                        checkedBlocks.add(q);
+                        if (i > 0) minedBlocks.add(q);
+                        appendSurrounding(q);
+                    }
+                    if (!player.isCreative() && columna.size() > 1) player.getFoodData().addExhaustion(toolProps.getExhaustion());
+                    continue;
+                }
                 if (Cosecha.esBase(level, pos, current)) {
                     // La base se queda para que vuelva a crecer
                     appendSurrounding(pos);
@@ -173,6 +213,9 @@ public class MiningAgent {
                 checkedBlocks.add(pos);
                 continue;
             }
+
+            anotarTronco(pos, current);
+            if (current.is(net.minecraft.world.level.block.Blocks.MUSHROOM_STEM) && hongo == null) hongo = Cosecha.hongoJunto(level, pos);
 
             // Remember the block (and its contents) so /undo_excavation can put it back
             BlockHistory record = ExcavationSettings.maxUndos > 0 ? history.recordPosition(level, pos) : null;
@@ -225,6 +268,7 @@ public class MiningAgent {
     }
 
     public void dropEverything() {
+        replantar();
         MiningAgent prev = EventHandler.captureAgent;
         EventHandler.captureAgent = null;
         history.setRecievedStacks(drops);
