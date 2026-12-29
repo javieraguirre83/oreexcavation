@@ -71,6 +71,10 @@ if [ -f "$REPO/.github/scripts/clases.txt" ]; then
         P=${C#ls:}
         echo "### ls $P" >> "$REG/api.txt"
         for j in $JARS; do unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -E "^$P[^/]*\.class$" ; done | sort -u >> "$REG/api.txt" ;;
+      metodo:*)
+        M=${C#metodo:}; CL=${M%%#*}; NOM=${M#*#}
+        echo "### codigo $CL#$NOM" >> "$REG/api.txt"
+        javap -c -p -cp "$CP" "$CL" 2>&1 | awk -v n=" $NOM(" 'index($0,n)&&!/^ *[0-9]+:/{p=1} p{print} p&&/^$/{p=0}' >> "$REG/api.txt" ;;
       *)
         echo "### $C" >> "$REG/api.txt"
         javap -cp "$CP" "$C" >> "$REG/api.txt" 2>&1 ;;

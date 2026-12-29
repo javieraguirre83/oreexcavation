@@ -55,3 +55,8 @@ net.minecraft.world.entity.item.ItemEntity
 net.minecraft.world.phys.shapes.VoxelShape
 net.minecraft.world.level.border.WorldBorder
 net.minecraft.world.entity.player.Inventory
+net.minecraftforge.event.level.BlockEvent$BreakEvent
+metodo:net.minecraft.server.level.ServerPlayerGameMode#destroyBlock
+metodo:net.minecraft.server.level.ServerPlayerGameMode#handleBlockBreakAction
+metodo:net.minecraftforge.common.ForgeHooks#onBlockBreakEvent
+metodo:net.minecraftforge.event.ForgeEventFactory#onBlockBreak
