@@ -6,7 +6,7 @@ Mina vetas completas de mineral y tala árboles enteros de un golpe. También pu
 
 ## ⬇️ Descargar
 
-**[Descargar el mod (.jar)](https://github.com/javieraguirre83/oreexcavation/releases/download/ultima/OreExcavation-1.13.174-forge-26.2.jar)**
+**[Descargar el mod (.jar)](https://github.com/javieraguirre83/oreexcavation/releases/download/ultima/OreExcavation-1.14.0-forge-26.2.jar)**
 
 1. Descarga el archivo `.jar`.
 2. Presiona **Windows + R**, escribe `%appdata%\.minecraft\mods` y dale Enter.
@@ -52,12 +52,30 @@ Con **V** eliges una forma: `NONE` (veta normal), `1x2`, `3x3`, `5x5`, `Stairs U
 
 ---
 
+## 🌾 Cosechar con la R
+
+Al usar la **R** con plantas, OreExcavation las cuida para que sigan dando:
+
+| Planta | Qué hace con la R |
+|---|---|
+| **Trigo, zanahoria, papa, betabel, verruga del Nether, cacao** | Cosecha todos los **maduros** conectados y los **vuelve a plantar** con la semilla que soltaron (no gasta de tu inventario). Los que no están maduros no se tocan. |
+| **Planta de antorcha y planta de jarra** | Igual, pero como no sueltan su semilla, se replantan con semillas de **tu inventario**. Si no traes, el espacio queda vacío. |
+| **Caña de azúcar, cactus, bambú, algas** | Se lleva la planta pero **siempre deja el bloque de la base** para que vuelva a crecer. |
+| **Melón y calabaza** | Solo excava los **frutos**; los **tallos nunca se rompen**. |
+| **Bayas dulces y bayas luminosas** | **Recoge las bayas maduras** y deja la planta. |
+
+Sin la R, todo se rompe como en el Minecraft normal. La tierra de cultivo no se toca.
+
+Cada cosa tiene su botón **Sí/No** en la configuración (vienen prendidos): **Replantar cultivos**, **Dejar base de caña, cactus, bambú y algas**, **Proteger tallos de melón y calabaza** y **Recoger bayas sin romper la planta**.
+
+---
+
 ## ⚙️ Configuración
 
 Desde el menú principal: **Mods → OreExcavation → Config**, o con el engrane del editor de formas.
 
 - **Del jugador**: modo de activación, mostrar contorno, mantener tecla, usar el lado del bloque golpeado.
-- **Del mundo** (solo en un jugador): bloques por tick, límite de bloques, alcance, historial de deshacer, hambre y experiencia por bloque, mano vacía, recoger automático, tipos de herramienta, formas, protección de TPS y listas negras.
+- **Del mundo** (solo en un jugador): bloques por tick, límite de bloques, alcance, historial de deshacer, hambre y experiencia por bloque, mano vacía, recoger automático, tipos de herramienta, formas, protección de TPS, listas negras y las opciones de cosecha.
 - **Reload JSON Files** / **Open Config Folder**: archivos avanzados en `config/oreexcavation/` (`block_groups.json`, `tool_overrides.json`, `shapes.json`).
 
 ---

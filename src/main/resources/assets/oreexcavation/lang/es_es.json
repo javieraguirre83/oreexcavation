@@ -8,5 +8,9 @@
   "oreexcavation.undo.failed.obstructed": "Fallo al deshacer: área obstruida",
   "oreexcavation.undo.failed.no_history": "Fallo al deshacer: nada que deshacer",
   "oreexcavation.undo.failed.disabled": "¡Deshacer está desactivado!",
+  "oreexcavation.config.gui.replant_crops": "Replantar cultivos",
+  "oreexcavation.config.gui.keep_base": "Dejar base de caña, cactus, bambú y algas",
+  "oreexcavation.config.gui.protect_stems": "Proteger tallos de melón y calabaza",
+  "oreexcavation.config.gui.pick_berries": "Recoger bayas sin romper la planta",
   "key.category.oreexcavation.keys": "OreExcavation"
 }

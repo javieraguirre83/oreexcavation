@@ -59,6 +59,7 @@ public class MiningAgent {
     public final NonNullList<BigItemStack> drops = NonNullList.create();
     public int experience = 0;
     public final CompoundTag auxNBT = new CompoundTag();
+    private final Cosecha.Modo modo;
 
     public MiningAgent(ServerPlayer player, BlockPos origin, BlockState state) {
         this.player = player;
@@ -69,6 +70,7 @@ public class MiningAgent {
         this.history = new ExcavateHistory(player.level().dimension());
         this.blockGroup.addAll(BlockGroups.INSTANCE.getGroup(state));
         this.strictSubs = BlockGroups.INSTANCE.isStrict(state);
+        this.modo = Cosecha.modo(state);
         ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
         this.origTool = held.isEmpty() ? null : held.getItem();
         if (!held.isEmpty()) {
@@ -119,12 +121,48 @@ public class MiningAgent {
             }
 
             BlockState current = level.getBlockState(pos);
-            if (EventHandler.isBlockBlacklisted(current) || current.is(BlockTags.FIRE)) {
+            if (EventHandler.isBlockBlacklisted(current) || current.is(BlockTags.FIRE) || Cosecha.modo(current) == Cosecha.Modo.TALLO) {
                 checkedBlocks.add(pos);
                 continue;
             }
 
-            boolean match = strictSubs ? current == state : current.getBlock() == block;
+            if (modo == Cosecha.Modo.CULTIVO || modo == Cosecha.Modo.BAYA) {
+                boolean misma = modo == Cosecha.Modo.CULTIVO ? Cosecha.mismoCultivo(state, current) : Cosecha.mismaBaya(state, current);
+                if (misma) {
+                    boolean listo = modo == Cosecha.Modo.CULTIVO ? Cosecha.maduro(level, pos, current) : Cosecha.tieneBayas(current);
+                    if (listo) {
+                        if (modo == Cosecha.Modo.CULTIVO) {
+                            Cosecha.cosecharCultivo(level, pos, current, player, this::addItemDrop);
+                        } else {
+                            Cosecha.recogerBayas(level, pos, current, this::addItemDrop);
+                        }
+                        if (!player.isCreative()) player.getFoodData().addExhaustion(toolProps.getExhaustion());
+                        minedBlocks.add(pos);
+                    }
+                    // Las que no están listas no se tocan, pero se sigue buscando a través de ellas
+                    appendSurrounding(pos);
+                }
+                checkedBlocks.add(pos);
+                continue;
+            }
+            if (modo == Cosecha.Modo.TALLO) {
+                checkedBlocks.add(pos);
+                continue;
+            }
+            if (modo == Cosecha.Modo.BASE) {
+                if (!Cosecha.mismaBase(state, current)) {
+                    checkedBlocks.add(pos);
+                    continue;
+                }
+                if (Cosecha.esBase(level, pos, current)) {
+                    // La base se queda para que vuelva a crecer
+                    appendSurrounding(pos);
+                    checkedBlocks.add(pos);
+                    continue;
+                }
+            }
+
+            boolean match = modo == Cosecha.Modo.BASE || (strictSubs ? current == state : current.getBlock() == block);
             match = match || BlockGroups.INSTANCE.quickCheck(blockGroup, current);
             if (!match) {
                 checkedBlocks.add(pos);

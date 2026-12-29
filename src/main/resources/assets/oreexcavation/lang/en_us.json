@@ -34,5 +34,9 @@
   "oreexcavation.config.gui.invert_tbl": "Invert Tool Blacklist",
   "oreexcavation.config.gui.invert_bbl": "Invert Block Blacklist",
   "oreexcavation.config.gui.patreon": "Patreon Donation",
+  "oreexcavation.config.gui.replant_crops": "Replant Crops",
+  "oreexcavation.config.gui.keep_base": "Keep Plant Base",
+  "oreexcavation.config.gui.protect_stems": "Protect Stems",
+  "oreexcavation.config.gui.pick_berries": "Pick Berries",
   "key.category.oreexcavation.keys": "OreExcavation"
 }

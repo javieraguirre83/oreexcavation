@@ -21,6 +21,10 @@ public class ExcavationSettings {
     public static boolean tpsGuard = true;
     public static boolean autoPickup = false;
     public static boolean allowShapes = true;
+    public static boolean replantCrops = true;
+    public static boolean keepBase = true;
+    public static boolean protectStems = true;
+    public static boolean pickBerries = true;
     public static boolean gamestagesInstalled = false;
     public static String gamestage = "";
 }

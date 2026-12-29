@@ -33,6 +33,7 @@ public class ExcavationClient {
     public static final KeyMapping shapeEdit = new KeyMapping("oreexcavation.key.shape_edit", GLFW.GLFW_KEY_B, CATEGORY);
 
     private static int cTick = 0;
+    private static boolean avisado = false;
 
     public static void init(FMLJavaModLoadingContext context) {
         RegisterKeyMappingsEvent.BUS.addListener(event -> {
@@ -90,6 +91,7 @@ public class ExcavationClient {
     private static void onClientTick() {
         cTick = (cTick + 1) % 10;
         Minecraft mc = Minecraft.getInstance();
+        avisarTecla(mc);
         if (cTick != 0 || mc.player == null || !EventHandler.isExcavating || !ExcavationSettings.mustHold) return;
         boolean active = true;
         if (ExcavationSettings.mineMode < 0) {
@@ -105,6 +107,20 @@ public class ExcavationClient {
             tag.putBoolean("cancel", true);
             OreExcavation.instance.network.send(new PacketExcavation(tag), PacketDistributor.SERVER.noArg());
         }
+    }
+
+    /** Tells the server whether the key is held, so it can keep plants alive when harvesting. */
+    private static void avisarTecla(Minecraft mc) {
+        if (mc.player == null || mc.getConnection() == null) {
+            avisado = false;
+            return;
+        }
+        boolean ahora = isActivated(mc.player);
+        if (ahora == avisado) return;
+        avisado = ahora;
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("activo", ahora);
+        OreExcavation.instance.network.send(new PacketExcavation(tag), PacketDistributor.SERVER.noArg());
     }
 
     /** Is the player currently asking to excavate (key held / sneaking / always)? */

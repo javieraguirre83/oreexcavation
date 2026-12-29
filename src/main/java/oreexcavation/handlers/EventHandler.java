@@ -3,6 +3,7 @@ package oreexcavation.handlers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -34,10 +35,12 @@ public class EventHandler {
     public static MiningAgent captureAgent;
     public static boolean skipNext = false;
     public static boolean isExcavating = false;
+    /** Jugadores que tienen la R presionada (lo avisa su computadora). */
+    public static final java.util.Set<java.util.UUID> activos = new java.util.HashSet<>();
 
     public static void register() {
         EntityJoinLevelEvent.BUS.addListener(Priority.LOWEST, (java.util.function.Predicate<EntityJoinLevelEvent>) EventHandler::onEntitySpawn);
-        BlockEvent.BreakEvent.BUS.addListener(Priority.LOWEST, EventHandler::onBlockBreak);
+        BlockEvent.BreakEvent.BUS.addListener(Priority.LOWEST, (java.util.function.Predicate<BlockEvent.BreakEvent>) EventHandler::onBlockBreak);
         TickEvent.ServerTickEvent.Post.BUS.addListener(EventHandler::onTick);
         LevelEvent.Unload.BUS.addListener(EventHandler::onWorldUnload);
     }
@@ -55,18 +58,41 @@ public class EventHandler {
         return false;
     }
 
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (event.getLevel().isClientSide()) return;
+    /** Returns true to cancel the break (used to keep plants alive while harvesting with the key). */
+    public static boolean onBlockBreak(BlockEvent.BreakEvent event) {
+        if (event.getLevel().isClientSide()) return false;
         BlockPos pos = event.getPos();
         BlockState state = event.getState();
-        if (captureAgent != null && !captureAgent.hasMinedPosition(pos)) return;
-        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
-        if (!ExcavationSettings.openHand && player.getMainHandItem().isEmpty()) return;
-        if (isToolBlacklisted(player.getMainHandItem()) || isBlockBlacklisted(state)) return;
-        if (state.isAir()) return;
-        if (!(event.getLevel() instanceof Level level)) return;
-        if (!ExcavationSettings.ignoreTools && !ToolEffectiveCheck.canHarvestBlock(level, state, pos, player)) return;
-        if (MiningScheduler.INSTANCE.getActiveAgent(player.getUUID()) != null) return;
+        if (captureAgent != null && !captureAgent.hasMinedPosition(pos)) return false;
+        if (!(event.getPlayer() instanceof ServerPlayer player)) return false;
+        if (!ExcavationSettings.openHand && player.getMainHandItem().isEmpty()) return false;
+        if (isToolBlacklisted(player.getMainHandItem()) || isBlockBlacklisted(state)) return false;
+        if (state.isAir()) return false;
+        if (!(event.getLevel() instanceof ServerLevel level)) return false;
+        if (!ExcavationSettings.ignoreTools && !ToolEffectiveCheck.canHarvestBlock(level, state, pos, player)) return false;
+        if (MiningScheduler.INSTANCE.getActiveAgent(player.getUUID()) != null) return false;
+
+        boolean cancelar = false;
+        if (captureAgent == null && activos.contains(player.getUUID())) {
+            switch (Cosecha.modo(state)) {
+                case CULTIVO -> {
+                    if (!Cosecha.maduro(level, pos, state)) return false;
+                    Cosecha.cosecharCultivo(level, pos, state, player, d -> Block.popResource(level, pos, d));
+                    cancelar = true;
+                }
+                case BAYA -> {
+                    if (!Cosecha.tieneBayas(state)) return false;
+                    Cosecha.recogerBayas(level, pos, state, d -> Block.popResource(level, pos, d));
+                    cancelar = true;
+                }
+                case BASE -> cancelar = Cosecha.esBase(level, pos, state);
+                case TALLO -> {
+                    return true;
+                }
+                default -> {
+                }
+            }
+        }
 
         CompoundTag tag = new CompoundTag();
         tag.putLong("pos", pos.asLong());
@@ -79,6 +105,7 @@ public class EventHandler {
                 ? hit.getDirection().getOpposite().get3DDataValue()
                 : ExcavateShape.getFacing(player, state, pos).get3DDataValue());
         OreExcavation.instance.network.send(new PacketExcavation(tag), PacketDistributor.PLAYER.with(player));
+        return cancelar;
     }
 
     public static void onTick(TickEvent.ServerTickEvent.Post event) {
@@ -95,6 +122,7 @@ public class EventHandler {
         if (!event.getLevel().isClientSide() && server != null && !server.isRunning()) {
             MiningScheduler.INSTANCE.resetAll();
             captureAgent = null;
+            activos.clear();
         }
     }
 

@@ -40,6 +40,10 @@ public class GuiOEConfig extends OptionsSubScreen {
     private static boolean tpsGuard = true;
     private static boolean autoPickup = false;
     private static boolean allowShapes = true;
+    private static boolean replantCrops = true;
+    private static boolean keepBase = true;
+    private static boolean protectStems = true;
+    private static boolean pickBerries = true;
 
     private static final Identifier ICO_PATREON = Identifier.fromNamespaceAndPath(OreExcavation.MODID, "textures/gui/ico_donate.png");
     private static final Component TXT_PATREON = Component.translatable("oreexcavation.config.gui.patreon");
@@ -75,6 +79,10 @@ public class GuiOEConfig extends OptionsSubScreen {
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.alt_tools", altTools, v -> altTools = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.tool_class", toolClass, v -> toolClass = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.allow_shapes", allowShapes, v -> allowShapes = v));
+            options.add(OptionInstance.createBoolean("oreexcavation.config.gui.replant_crops", replantCrops, v -> replantCrops = v));
+            options.add(OptionInstance.createBoolean("oreexcavation.config.gui.keep_base", keepBase, v -> keepBase = v));
+            options.add(OptionInstance.createBoolean("oreexcavation.config.gui.protect_stems", protectStems, v -> protectStems = v));
+            options.add(OptionInstance.createBoolean("oreexcavation.config.gui.pick_berries", pickBerries, v -> pickBerries = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.undo_replace", undoReplace, v -> undoReplace = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.tps_guard", tpsGuard, v -> tpsGuard = v));
             options.add(OptionInstance.createBoolean("oreexcavation.config.gui.invert_tbl", invertTBlacklist, v -> invertTBlacklist = v));
@@ -129,6 +137,10 @@ public class GuiOEConfig extends OptionsSubScreen {
         altTools = ConfigHandler.COMMON.altTools.get();
         toolClass = ConfigHandler.COMMON.toolClass.get();
         allowShapes = ConfigHandler.COMMON.allowShapes.get();
+        replantCrops = ConfigHandler.COMMON.replantCrops.get();
+        keepBase = ConfigHandler.COMMON.keepBase.get();
+        protectStems = ConfigHandler.COMMON.protectStems.get();
+        pickBerries = ConfigHandler.COMMON.pickBerries.get();
         invertTBlacklist = ConfigHandler.COMMON.invertTBlacklist.get();
         invertBBlacklist = ConfigHandler.COMMON.invertBBlacklist.get();
         tpsGuard = ConfigHandler.COMMON.tpsGuard.get();
@@ -152,6 +164,10 @@ public class GuiOEConfig extends OptionsSubScreen {
         ConfigHandler.COMMON.altTools.set(altTools);
         ConfigHandler.COMMON.toolClass.set(toolClass);
         ConfigHandler.COMMON.allowShapes.set(allowShapes);
+        ConfigHandler.COMMON.replantCrops.set(replantCrops);
+        ConfigHandler.COMMON.keepBase.set(keepBase);
+        ConfigHandler.COMMON.protectStems.set(protectStems);
+        ConfigHandler.COMMON.pickBerries.set(pickBerries);
         ConfigHandler.COMMON.invertTBlacklist.set(invertTBlacklist);
         ConfigHandler.COMMON.invertBBlacklist.set(invertBBlacklist);
         ConfigHandler.COMMON.tpsGuard.set(tpsGuard);

@@ -35,7 +35,7 @@ echo "MDK en $MDK"
 if [ -d "$REPO/src/main" ]; then
   rm -rf "$MDK/src/main/java/com/example"
   cp -r "$REPO/src/." "$MDK/src/"
-  sed -i -E "s/^version = .*/version = '1.13.174-forge-26.2'/; s/^group = .*/group = 'oreexcavation'/; s/examplemod/oreexcavation/g" "$MDK/build.gradle"
+  sed -i -E "s/^version = .*/version = '1.14.0-forge-26.2'/; s/^group = .*/group = 'oreexcavation'/; s/examplemod/oreexcavation/g" "$MDK/build.gradle"
   printf "\ntasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '1000'] }\n" >> "$MDK/build.gradle"
   sed -i -E "s/^rootProject.name = .*/rootProject.name = 'OreExcavation'/" "$MDK/settings.gradle"
   if [ -f "$REPO/mod.properties" ]; then

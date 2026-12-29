@@ -30,6 +30,15 @@ public class ExcPacketHandler {
         if (player == null) return;
         CompoundTag tags = msg.getTags();
 
+        if (tags.contains("activo")) {
+            if (tags.getBooleanOr("activo", false)) {
+                oreexcavation.handlers.EventHandler.activos.add(player.getUUID());
+            } else {
+                oreexcavation.handlers.EventHandler.activos.remove(player.getUUID());
+            }
+            return;
+        }
+
         if (tags.getBooleanOr("cancel", false)) {
             MiningScheduler.INSTANCE.stopMining(player);
             return;
