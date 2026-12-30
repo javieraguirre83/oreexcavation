@@ -19,6 +19,7 @@ public class ShapeOverlay {
     public static void renderOverlay(RenderHighlightEvent.Block event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || !ExcavationSettings.showOutline || !ExcavationClient.isActivated(player)) return;
+        if (ExcavationClient.sinForma()) return;
         ExcavateShape shape = ShapeRegistry.INSTANCE.getActiveShape();
         if (shape == null) return;
         byte[] outline = shape.getOutline();

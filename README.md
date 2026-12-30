@@ -6,7 +6,7 @@ Mina vetas completas de mineral y tala árboles enteros de un golpe. También pu
 
 ## ⬇️ Descargar
 
-**[Descargar el mod (.jar)](https://github.com/javieraguirre83/oreexcavation/releases/download/ultima/OreExcavation-1.14.1-forge-26.2.jar)**
+**[Descargar el mod (.jar)](https://github.com/javieraguirre83/oreexcavation/releases/download/ultima/OreExcavation-1.14.2-forge-26.2.jar)**
 
 1. Descarga el archivo `.jar`.
 2. Presiona **Windows + R**, escribe `%appdata%\.minecraft\mods` y dale Enter.
@@ -31,6 +31,7 @@ Si sueltas la tecla, la excavación se detiene ("Must Hold Key").
 | Tecla | Qué hace |
 |---|---|
 | **R** | Excavar (mantener presionada al romper) |
+| **G** | Excavar sin forma: igual que la R, pero siempre como `NONE` (toda la veta), aunque tengas una forma seleccionada. Tu forma no cambia. |
 | **V** | Cambiar de forma (o mantener V y usar la rueda del ratón) |
 | **B** | Abrir el editor de formas (también **Ctrl + V**) |
 
@@ -41,6 +42,8 @@ Puedes cambiarlas en **Opciones → Controles → Asignación de teclas → OreE
 ## 🔷 Formas
 
 Con **V** eliges una forma: `NONE` (veta normal), `1x2`, `3x3`, `5x5`, `Stairs Up` y `Stairs Down`. Con una forma activa, al excavar se rompe esa figura hacia donde miras, y verás un **contorno blanco** sobre el bloque.
+
+> **Tip:** con una forma seleccionada, usa la **G** para sacar una veta completa o **cosechar** sin tener que volver a `NONE`.
 
 ### Editor de formas (tecla B)
 - **< >**: cambiar entre formas · **+**: nueva forma · **-**: borrar forma.
@@ -54,7 +57,7 @@ Con **V** eliges una forma: `NONE` (veta normal), `1x2`, `3x3`, `5x5`, `Stairs U
 
 ## 🌾 Cosechar con la R
 
-Al usar la **R** con plantas, OreExcavation las cuida para que sigan dando:
+Al usar la **R** (o la **G**) con plantas, OreExcavation las cuida para que sigan dando:
 
 | Planta | Qué hace con la R |
 |---|---|

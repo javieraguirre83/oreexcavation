@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
     modId="oreexcavation"
-    version="1.14.1"
+    version="1.14.2"
     displayName="OreExcavation"
     displayURL="https://www.curseforge.com/minecraft/mc-mods/ore-excavation"
     logoFile="title.png"

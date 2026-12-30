@@ -31,6 +31,8 @@ public class ExcavationClient {
     public static final KeyMapping excavateKey = new KeyMapping("oreexcavation.key.excavate", GLFW.GLFW_KEY_R, CATEGORY);
     public static final KeyMapping shapeKey = new KeyMapping("oreexcavation.key.shape_toggle", GLFW.GLFW_KEY_V, CATEGORY);
     public static final KeyMapping shapeEdit = new KeyMapping("oreexcavation.key.shape_edit", GLFW.GLFW_KEY_B, CATEGORY);
+    /** Excava siempre como NONE (toda la veta), sin importar la forma seleccionada. */
+    public static final KeyMapping veinKey = new KeyMapping("oreexcavation.key.excavate_vein", GLFW.GLFW_KEY_G, CATEGORY);
 
     private static int cTick = 0;
     private static boolean avisado = false;
@@ -40,6 +42,7 @@ public class ExcavationClient {
             event.register(excavateKey);
             event.register(shapeKey);
             event.register(shapeEdit);
+            event.register(veinKey);
         });
         InputEvent.Key.BUS.addListener(ExcavationClient::onKeyEvent);
         InputEvent.MouseScrollingEvent.BUS.addListener((java.util.function.Predicate<InputEvent.MouseScrollingEvent>) ExcavationClient::onScrollEvent);
@@ -97,8 +100,8 @@ public class ExcavationClient {
         if (ExcavationSettings.mineMode < 0) {
             active = false;
         } else if (ExcavationSettings.mineMode == 0) {
-            if (!excavateKey.isDown()) active = false;
-        } else if (ExcavationSettings.mineMode == 1 && !mc.player.isCrouching()) {
+            if (!excavateKey.isDown() && !sinForma()) active = false;
+        } else if (ExcavationSettings.mineMode == 1 && !mc.player.isCrouching() && !sinForma()) {
             active = false;
         }
         if (!active) {
@@ -123,9 +126,15 @@ public class ExcavationClient {
         OreExcavation.instance.network.send(new PacketExcavation(tag), PacketDistributor.SERVER.noArg());
     }
 
+    /** ¿Tiene presionada la tecla de "Excavar sin forma"? */
+    public static boolean sinForma() {
+        return !veinKey.isUnbound() && veinKey.isDown();
+    }
+
     /** Is the player currently asking to excavate (key held / sneaking / always)? */
     public static boolean isActivated(LocalPlayer player) {
         if (ExcavationSettings.mineMode < 0) return false;
+        if (sinForma()) return true;
         if (ExcavationSettings.mineMode == 0 && (excavateKey.isUnbound() || !excavateKey.isDown())) return false;
         return ExcavationSettings.mineMode != 1 || player.isCrouching();
     }
@@ -138,7 +147,8 @@ public class ExcavationClient {
         CompoundTag tags = msg.getTags();
         Direction facing = player.getDirection();
         Direction side = ExcavationSettings.useSideHit ? Direction.from3DDataValue(tags.getIntOr("side", 0)) : ExcavateShape.getFacing(player);
-        ExcavateShape shape = ShapeRegistry.INSTANCE.getActiveShape();
+        // Con la tecla de "sin forma", se excava como NONE aunque haya una forma seleccionada
+        ExcavateShape shape = sinForma() ? null : ShapeRegistry.INSTANCE.getActiveShape();
 
         CompoundTag reply = tags.copy();
         reply.putInt("side", side.get3DDataValue());

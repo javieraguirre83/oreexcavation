@@ -2,6 +2,7 @@
   "oreexcavation.key.excavate": "Excavate",
   "oreexcavation.key.shape_toggle": "Shape Toggle",
   "oreexcavation.key.shape_edit": "Shape Edit",
+  "oreexcavation.key.excavate_vein": "Excavate (no shape)",
   "oreexcavation.key.shape_msg": "Excavate Shape: %s",
   "oreexcavation.key.shape_disabled": "Shape mining is disabled!",
   "oreexcavation.undo.success": "Undoing last excavation....",
