@@ -1,0 +1,4 @@
+total 256
+drwxr-xr-x 2 runner runner   4096 Dec 30 16:57 .
+drwxr-xr-x 8 runner runner   4096 Dec 30 16:57 ..
+-rw-r--r-- 1 runner runner 251778 Dec 30 16:57 OreExcavation-1.14.2-forge-26.2.jar
